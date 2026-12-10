@@ -180,7 +180,9 @@
     if (!/^[A-Za-z0-9_.-]+$/.test(name)) { writeOutput("Nombre de paquete no válido.\n","stderr"); return; }
     setBusy(true); $("codeTab").click(); writeOutput("Instalando "+name+"…\n","system");
     try {
-      await pyodide.loadPackage(name);
+      await pyodide.loadPackage("micropip");
+      const packageLiteral = JSON.stringify(name);
+      await pyodide.runPythonAsync("import micropip\nawait micropip.install(" + packageLiteral + ")");
       writeOutput("Paquete "+name+" instalado correctamente.\n","success");
     } catch(error) {
       writeOutput("No se pudo instalar "+name+": "+error.message+"\n","stderr");
