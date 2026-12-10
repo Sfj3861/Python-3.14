@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Python 3.14 IDE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#111a2d;--panel2:#172238;--line:#26344d;--muted:#91a0b8;--text:#e8eef8;--green:#42d392;--blue:#69a7ff;--red:#ff737d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer}.app{max-width:1200px;margin:auto;padding:16px 18px 110px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 18px}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#1b6b50;display:grid;place-items:center;font-size:23px}
+    h1{font-size:18px;margin:0;font-weight:700}.subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+    .runtime{font-size:12px;color:#b8c6da;background:#172238;border:1px solid var(--line);padding:8px 11px;border-radius:20px;white-space:nowrap}
+    .runtime:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5ad4e;margin-right:7px}.runtime.ready:before{background:var(--green)}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:9px;font-size:13px}
+    .tab.active{background:#1b2c47;color:white;border-color:#3a5275}.spacer{flex:1}
+    .small-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:9px;font-size:12px}
+    .editor-card,.output-card,.library-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+    .card-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .file-label{display:flex;align-items:center;gap:8px;color:#d9e4f4}.file-dot{width:8px;height:8px;border-radius:50%;background:#ffd166}
+    #editor{min-height:390px;font-size:14px}.cm-editor{min-height:390px;background:#0e1728!important;color:#e5edf9}.cm-scroller{font-family:'JetBrains Mono',monospace!important;line-height:1.65}.cm-gutters{background:#0e1728!important;border-right:1px solid #1d2b42!important;color:#64748b}.cm-activeLineGutter,.cm-activeLine{background:#17243a!important}.cm-cursor{border-left-color:#fff!important}.cm-selectionBackground{background:#29456c!important}
+    .editor-foot{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+    .output-card{margin-top:13px}.output-head{display:flex;align-items:center;gap:8px}.output-body{min-height:100px;max-height:270px;overflow:auto;padding:13px 15px;font:12px/1.65 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd7e8}
+    .placeholder{color:#71819b;font-family:'DM Sans',sans-serif}.stdout{color:#cbd7e8}.stderr{color:#ff9299}.success{color:var(--green)}.system{color:#88b9ff}
+    .library-card{margin-top:13px;padding:14px}.library-title{font-size:14px;font-weight:600;margin-bottom:5px}.library-desc{font-size:12px;color:var(--muted);margin-bottom:12px}
+    .install-row{display:flex;gap:8px}.install-row input{min-width:0;flex:1;background:#0c1424;color:white;border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none}.install-row input:focus{border-color:var(--blue)}
+    .install-btn{background:#243c5d;color:white;border:1px solid #3c5a80;border-radius:9px;padding:0 14px;font-size:12px}
+    .packages{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pkg{font-size:11px;color:#b8c9df;background:#1a2940;border:1px solid #2b3d59;border-radius:20px;padding:6px 9px}
+    .fab{position:fixed;right:max(22px,calc((100vw - 1200px)/2 + 24px));bottom:22px;border:0;border-radius:18px;background:var(--green);color:#082116;font-weight:700;padding:16px 22px;box-shadow:0 8px 28px #0008;display:flex;align-items:center;gap:10px;z-index:5}
+    .fab:disabled{opacity:.55;cursor:wait}.fab span{font-size:17px}
+    .hidden{display:none!important}.hint{font-size:11px;color:var(--muted);margin-top:10px}
+    @media(max-width:600px){.app{padding:10px 10px 100px}.runtime{font-size:10px;padding:7px 8px}.logo{width:38px;height:38px}h1{font-size:16px}#editor,.cm-editor{min-height:48vh}.fab{right:15px;bottom:15px;padding:14px 18px}.editor-foot{font-size:10px}.toolbar{gap:6px}.tab{padding:8px 10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">🐍</div><div><h1>Python 3.14 IDE</h1><div class="subtitle">Tu espacio para programar</div></div></div>
+    <div id="runtime" class="runtime">Iniciando Python…</div>
+  </header>
+
+  <nav class="toolbar" aria-label="Secciones">
+    <button class="tab active" id="codeTab">⌨️ Código</button>
+    <button class="tab" id="libraryTab">📚 Bibliotecas</button>
+    <div class="spacer"></div>
+    <button class="small-btn" id="clearBtn">Limpiar salida</button>
+    <button class="small-btn" id="exampleBtn">Ejemplo</button>
+  </nav>
+
+  <section id="codeSection">
+    <div class="editor-card">
+      <div class="card-head"><div class="file-label"><span class="file-dot"></span> main.py</div><span>Python</span></div>
+      <div id="editor"></div>
+      <div class="editor-foot"><span>Tab: sangría · Shift + Space: insertar sangría</span><span id="cursorPos">Línea 1, columna 1</span></div>
+    </div>
+    <div class="output-card">
+      <div class="card-head"><div class="output-head">▸ Consola <span id="runState"></span></div><span id="execTime"></span></div>
+      <div id="output" class="output-body"><span class="placeholder">La salida de tu programa aparecerá aquí. Pulsa ▶ Probar para ejecutarlo.</span></div>
+    </div>
+  </section>
+
+  <section id="librarySection" class="library-card hidden">
+    <div class="library-title">📚 Bibliotecas de Python</div>
+    <div class="library-desc">Instala paquetes compatibles con el entorno del navegador. La disponibilidad depende de Pyodide.</div>
+    <div class="install-row"><input id="packageInput" placeholder="Nombre del paquete (ej. numpy)" autocomplete="off"><button class="install-btn" id="installBtn">Instalar</button></div>
+    <div class="packages">
+      <button class="pkg" data-pkg="numpy">numpy</button><button class="pkg" data-pkg="pandas">pandas</button><button class="pkg" data-pkg="matplotlib">matplotlib</button><button class="pkg" data-pkg="scipy">scipy</button><button class="pkg" data-pkg="sympy">sympy</button><button class="pkg" data-pkg="requests">requests</button>
+    </div>
+    <div class="hint">Los paquetes se cargan en la sesión actual. Algunos paquetes que necesitan extensiones nativas no están disponibles en el navegador.</div>
+  </section>
+</div>
+
+<button class="fab" id="runBtn"><span>▶</span> Probar código</button>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+<script type="module">
+  import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter} from "https://esm.sh/@codemirror/view@6.38.6";
+  import {EditorState} from "https://esm.sh/@codemirror/state@6.5.2";
+  import {defaultHighlightStyle, syntaxHighlighting, indentOnInput} from "https://esm.sh/@codemirror/language@6.11.3";
+  import {python} from "https://esm.sh/@codemirror/lang-python@6.2.1";
+  import {autocompletion, completionKeymap} from "https://esm.sh/@codemirror/autocomplete@6.18.6";
+  import {indentWithTab} from "https://esm.sh/@codemirror/commands@6.8.1";
+
+  const $ = id => document.getElementById(id);
+  const output = $("output");
+  let pyodide = null;
+  let busy = false;
+
+  function writeOutput(text, cls="stdout") {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text;
+    output.appendChild(span);
+    output.scrollTop = output.scrollHeight;
+  }
+  function resetOutput() { output.textContent = ""; }
+  function setBusy(value) {
+    busy = value; $("runBtn").disabled = value;
+    $("runBtn").innerHTML = value ? "<span>◌</span> Ejecutando…" : "<span>▶</span> Probar código";
+  }
+
+  const pythonWords = ["print","input","len","range","int","float","str","list","dict","set","tuple","sum","min","max","sorted","enumerate","zip","open","type","isinstance","super","self","True","False","None","if","elif","else","for","while","def","return","class","import","from","as","try","except","finally","raise","with","lambda","async","await","yield","match","case"];
+  const completions = pythonWords.map(label => ({label,type:"keyword"}));
+  const customCompletion = autocompletion({override:[context => {
+    const word = context.matchBefore(/[\w.]*/);
+    if (!word || (word.from === word.to && !context.explicit)) return null;
+    return {from:word.from,options:completions};
+  }]});
+
+  const startCode = '# ¡Hola! Este es tu entorno de Python 3.14.\n\nname = "mundo"\nprint(f"¡Hola, {name}!")\n\nfor number in range(1, 4):\n    print("Número:", number)\n';
+  const editor = new EditorView({
+    state: EditorState.create({
+      doc:startCode,
+      extensions:[
+        lineNumbers(),highlightActiveLine(),highlightActiveLineGutter(),python(),indentOnInput(),
+        syntaxHighlighting(defaultHighlightStyle,{fallback:true}),customCompletion,
+        keymap.of([
+          {key:"Shift-Space",run:view=>{view.dispatch(view.state.replaceSelection("    "));return true;}},
+          indentWithTab,
+          ...completionKeymap
+        ]),
+        EditorView.updateListener.of(update=>{
+          if(update.selectionSet || update.docChanged){
+            const pos=update.state.selection.main.head;
+            const line=update.state.doc.lineAt(pos);
+            $("cursorPos").textContent=`Línea ${line.number}, columna ${pos-line.from+1}`;
+          }
+        }),
+        EditorView.theme({ "&":{fontSize:"13px"}, ".cm-content":{padding:"15px 0"}, ".cm-line":{padding:"0 12px"} })
+      ]
+    }),
+    parent:$("editor")
+  });
+
+  async function initPython() {
+    try {
+      if (typeof loadPyodide !== "function") throw new Error("No se pudo cargar Pyodide. Comprueba tu conexión.");
+      pyodide = await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.29.3/full/"});
+      pyodide.setStdout({batched:s=>writeOutput(s+"\n")});
+      pyodide.setStderr({batched:s=>writeOutput(s+"\n","stderr")});
+      const version = pyodide.runPython("import sys; sys.version.split()[0]");
+      $("runtime").textContent = "Python " + version;
+      $("runtime").classList.add("ready");
+      if (!version.startsWith("3.14")) writeOutput("Aviso: el runtime cargado es Python "+version+", no 3.14. Revisa la versión de Pyodide configurada.\n","stderr");
+      else writeOutput("Entorno Python "+version+" listo. Tu código se ejecuta localmente en el navegador.\n","system");
+    } catch (error) {
+      $("runtime").textContent = "Runtime no disponible";
+      writeOutput("No se pudo iniciar Python: "+error.message+"\n","stderr");
+    }
+  }
+
+  async function runCode() {
+    if (busy) return;
+    if (!pyodide) { writeOutput("Python todavía no está listo. Espera un momento.\n","stderr"); return; }
+    setBusy(true); resetOutput(); $("runState").textContent="· Ejecutando"; $("execTime").textContent="";
+    const started=performance.now();
+    try {
+      await pyodide.runPythonAsync(editor.state.doc.toString());
+      const elapsed=((performance.now()-started)/1000).toFixed(2);
+      if (!output.textContent.trim()) writeOutput("Programa terminado sin errores y sin salida.\n","success");
+      else writeOutput("\nProceso finalizado correctamente.\n","success");
+      $("execTime").textContent=elapsed+" s";
+      $("runState").textContent="· Correcto";
+    } catch (error) {
+      writeOutput("\n"+(error.message || String(error))+"\n","stderr");
+      $("runState").textContent="· Hay errores";
+      $("execTime").textContent=((performance.now()-started)/1000).toFixed(2)+" s";
+    } finally { setBusy(false); }
+  }
+
+  async function installPackage() {
+    const name=$("packageInput").value.trim();
+    if (!name || !pyodide || busy) return;
+    if (!/^[A-Za-z0-9_.-]+$/.test(name)) { writeOutput("Nombre de paquete no válido.\n","stderr"); return; }
+    setBusy(true); $("codeTab").click(); writeOutput("Instalando "+name+"…\n","system");
+    try {
+      await pyodide.loadPackage(name);
+      writeOutput("Paquete "+name+" instalado correctamente.\n","success");
+    } catch(error) {
+      writeOutput("No se pudo instalar "+name+": "+error.message+"\n","stderr");
+    } finally { setBusy(false); }
+  }
+
+  $("runBtn").addEventListener("click",runCode);
+  $("clearBtn").addEventListener("click",()=>{resetOutput();$("runState").textContent="";$("execTime").textContent="";});
+  $("exampleBtn").addEventListener("click",()=>editor.dispatch({changes:{from:0,to:editor.state.doc.length,insert:startCode},selection:{anchor:0}}));
+  $("installBtn").addEventListener("click",installPackage);
+  $("packageInput").addEventListener("keydown",e=>{if(e.key==="Enter")installPackage();});
+  document.querySelectorAll("[data-pkg]").forEach(btn=>btn.addEventListener("click",()=>{$("packageInput").value=btn.dataset.pkg;installPackage();}));
+  $("codeTab").addEventListener("click",()=>{$("codeSection").classList.remove("hidden");$("librarySection").classList.add("hidden");$("codeTab").classList.add("active");$("libraryTab").classList.remove("active");});
+  $("libraryTab").addEventListener("click",()=>{$("codeSection").classList.add("hidden");$("librarySection").classList.remove("hidden");$("libraryTab").classList.add("active");$("codeTab").classList.remove("active");});
+  initPython();
+</script>
+</body>
+</html>
