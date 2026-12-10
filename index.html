@@ -78,7 +78,7 @@
 
 <button class="fab" id="runBtn"><span>▶</span> Probar código</button>
 
-<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
 <script type="module">
   import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter} from "https://esm.sh/@codemirror/view@6.38.6";
   import {EditorState} from "https://esm.sh/@codemirror/state@6.5.2";
@@ -141,7 +141,7 @@
   async function initPython() {
     try {
       if (typeof loadPyodide !== "function") throw new Error("No se pudo cargar Pyodide. Comprueba tu conexión.");
-      pyodide = await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.29.3/full/"});
+      pyodide = await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"});
       pyodide.setStdout({batched:s=>writeOutput(s+"\n")});
       pyodide.setStderr({batched:s=>writeOutput(s+"\n","stderr")});
       const version = pyodide.runPython("import sys; sys.version.split()[0]");
